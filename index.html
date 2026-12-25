@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company Cricket League 2027</title>
+  <style>
+    :root { --bg:#071b14; --card:#0d2a20; --line:#1e523f; --text:#effaf4; --muted:#9ec4b4; --accent:#10b981; --danger:#ef4444; --warn:#f59e0b; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    .app { max-width:1080px; margin:0 auto; padding:12px; }
+    .top { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; }
+    .top h1 { margin:0; font-size:1.15rem; }
+    .sub { color:var(--muted); font-size:.85rem; margin-top:2px; }
+    .btns { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    button,input,select { font:inherit; color:var(--text); background:#12392c; border:1px solid var(--line); border-radius:10px; padding:8px 11px; }
+    button { cursor:pointer; }
+    button.primary { background:var(--accent); color:#042117; border:none; font-weight:700; }
+    button.warn { background:rgba(245,158,11,.18); border-color:var(--warn); color:#fde68a; }
+    button.danger { background:var(--danger); border:none; font-weight:700; }
+    .tabs { display:flex; gap:8px; overflow-x:auto; margin:12px 0; padding-bottom:4px; }
+    .tab.active { background:var(--accent); color:#042117; border:none; font-weight:700; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
+    .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:12px; }
+    .grid3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px; }
+    .pill { display:inline-block; background:#144132; border:1px solid var(--line); border-radius:999px; padding:3px 9px; font-size:.78rem; margin:2px; }
+    .badge { display:inline-block; padding:3px 8px; border-radius:999px; font-size:.75rem; font-weight:700; background:#144132; color:#a7f3d0; }
+    .badge.live { background:rgba(239,68,68,.2); color:#fecaca; border:1px solid rgba(239,68,68,.5); }
+    .badge.done { background:rgba(16,185,129,.2); color:#a7f3d0; border:1px solid rgba(16,185,129,.5); }
+    .score-box { background:#092018; border:1px solid var(--line); border-radius:12px; padding:12px; }
+    .score-big { font-size:1.55rem; font-weight:800; }
+    .muted { color:var(--muted); font-size:.84rem; }
+    table { width:100%; border-collapse:collapse; font-size:.88rem; }
+    th,td { padding:8px 6px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    .dismissal { color:#fca5a5; font-size:.78rem; margin-top:2px; }
+    .admin-only { display:none !important; }
+    body.admin .admin-only { display:inline-flex !important; }
+    body.admin .admin-block { display:block !important; }
+    .admin-block { display:none !important; }
+    .balls { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .ball { width:28px; height:28px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:.78rem; font-weight:700; background:#144132; border:1px solid var(--line); }
+    .ball.wk { background:#7f1d1d; border-color:#ef4444; }
+    .ball.four { background:#065f46; border-color:#10b981; }
+    .ball.six { background:#92400e; border-color:#f59e0b; }
+    @media (max-width:520px) { .btns { width:100%; } .btns button { flex:1 1 auto; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <div>
+        <h1 id="hdrTitle">Company Cricket League</h1>
+        <div class="sub" id="hdrMeta">Sat, 2 Jan 2027 • Company Cricket Ground • 8 Overs</div>
+      </div>
+      <div class="btns">
+        <span class="pill" id="rolePill">Viewer (Read-Only)</span>
+        <button id="adminBtn" type="button">Admin Unlock</button>
+        <button id="editHdrBtn" class="admin-only" type="button">Edit Header</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="fixtures" type="button">Fixtures & Results</button>
+      <button class="tab" data-tab="standings" type="button">Standings & NRR</button>
+      <button class="tab" data-tab="scorer" type="button">Live Scorer</button>
+      <button class="tab" data-tab="teams" type="button">Teams & Squads</button>
+      <button class="tab" data-tab="rules" type="button">Rules & Sync</button>
+    </div>
+
+    <section id="tab-fixtures" class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px">
+        <h2 style="margin:0">Fixtures, Scores & Results</h2>
+        <div class="btns">
+          <button type="button" data-filter="all" class="flt primary">All</button>
+          <button type="button" data-filter="A" class="flt">Group A</button>
+          <button type="button" data-filter="B" class="flt">Group B</button>
+          <button type="button" data-filter="KO" class="flt">Knockouts</button>
+        </div>
+      </div>
+      <div id="fixturesGrid" class="grid2"></div>
+    </section>
+
+    <section id="tab-standings" class="card" style="display:none">
+      <h2 style="margin-top:0">Group Standings & Qualification</h2>
+      <p class="muted">Top 2 from Group A and Group B advance to Semi-Finals (A1 vs B2, B1 vs A2).</p>
+      <div class="grid2">
+        <div class="card" style="margin:0">
+          <h3 style="margin-top:0">Group A</h3>
+          <table><thead><tr><th>Team</th><th>P</th><th>W</th><th>L</th><th>Pts</th><th>NRR</th></tr></thead><tbody id="grpABody"></tbody></table>
+        </div>
+        <div class="card" style="margin:0">
+          <h3 style="margin-top:0">Group B</h3>
+          <table><thead><tr><th>Team</th><th>P</th><th>W</th><th>L</th><th>Pts</th><th>NRR</th></tr></thead><tbody id="grpBBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-scorer" class="card" style="display:none">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:12px">
+        <div>
+          <h2 style="margin:0">Live Match Scorecard</h2>
+          <div class="muted" id="matchResultBanner">Upcoming</div>
+        </div>
+        <select id="matchSelect"></select>
+      </div>
+
+      <div class="grid2" style="margin-bottom:12px">
+        <div class="score-box">
+          <div class="muted" id="teamALabel">TEAM A (1ST INN)</div>
+          <div class="score-big" id="scoreAText">0/0 (0.0 ov)</div>
+        </div>
+        <div class="score-box">
+          <div class="muted" id="teamBLabel">TEAM B (2ND INN)</div>
+          <div class="score-big" id="scoreBText">0/0 (0.0 ov)</div>
+        </div>
+      </div>
+
+      <div class="card admin-block" style="margin-bottom:12px">
+        <div class="btns" style="margin-bottom:8px">
+          <button type="button" id="innBtn">Switch Innings</button>
+          <select id="strikerSel"></select>
+          <select id="nonStrikerSel"></select>
+          <select id="bowlerSel"></select>
+          <button type="button" id="swapBtn">Swap Strike</button>
+          <select id="wicketTypeSel">
+            <option value="b">Bowled (b)</option>
+            <option value="c">Caught (c & b)</option>
+            <option value="lbw">LBW</option>
+            <option value="runout">Run Out</option>
+          </select>
+        </div>
+        <div class="btns">
+          <button type="button" class="primary" data-run="0">0</button>
+          <button type="button" class="primary" data-run="1">1</button>
+          <button type="button" class="primary" data-run="2">2</button>
+          <button type="button" class="primary" data-run="3">3</button>
+          <button type="button" class="primary" data-run="4">4</button>
+          <button type="button" class="primary" data-run="6">6</button>
+          <button type="button" class="danger" id="wkBtn">W</button>
+          <button type="button" class="warn" id="undoBtn">Undo Ball</button>
+          <select id="statusSel">
+            <option value="UPCOMING">Upcoming</option>
+            <option value="LIVE">Live</option>
+            <option value="COMPLETED">Completed</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="balls" id="recentBalls"></div>
+
+      <div class="grid2" style="margin-top:12px">
+        <div class="card" style="margin:0">
+          <h3 style="margin-top:0" id="batCardTitle">Batting Scorecard</h3>
+          <table>
+            <thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr></thead>
+            <tbody id="batBody"></tbody>
+          </table>
+        </div>
+        <div class="card" style="margin:0">
+          <h3 style="margin-top:0" id="bowlCardTitle">Bowling Figures</h3>
+          <table>
+            <thead><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th></tr></thead>
+            <tbody id="bowlBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-teams" class="card" style="display:none">
+      <h2 style="margin-top:0">Participating Teams & Squads</h2>
+      <div id="teamsGrid" class="grid3"></div>
+    </section>
+
+    <section id="tab-rules" class="card" style="display:none">
+      <h2 style="margin-top:0">Rules & Live Sync</h2>
+      <p class="muted">Viewers see all scores, teams, and results in Read-Only mode. Only Admins with the PIN can edit. Optional: paste a Google Apps Script Web App URL so all phones pull one shared feed.</p>
+      <div class="admin-block">
+        <div class="btns" style="margin-bottom:10px">
+          <input id="syncUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1;min-width:240px" />
+          <button id="saveSyncBtn" class="primary" type="button">Save Sync URL</button>
+        </div>
+        <div class="btns">
+          <button id="changePinBtn" type="button">Change Admin PIN</button>
+          <button id="exportBtn" type="button">Export JSON</button>
+          <button id="resetBtn" type="button">Reset Data</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const KEY = "ccl_2027_full_v1";
+    const TEAMS = {
+      "Accounts Fighter": { grp:"A", players:["M Jedhe","Shekhar","Pratik","Shivraj","Akshay Patil","Kiran Y","Kiran A","Harish","Abhishek P","Aparna","Vruhsali"] },
+      "Standing Seam Pacers": { grp:"A", players:["Manoj","Jayesh Dabi","Sangram","Nikhil","Varad","Narayan","Samarth","Aryan","Shubham","Kaveri","Mayuri"] },
+      "PCMC 11": { grp:"A", players:["Pravin","Sagar","Aaba","Amit","Yogesh K","Aniket S","Akash J","Abhay G","Alok","Mahananda"] },
+      "Design Star": { grp:"B", players:["Prasad","Kiran B","Ashitosh","Pranit","Akshay D","Rahul","Ganesh","Pankaj","Kirti","Anjali","Akansha","Harshada"] },
+      "Puf Challenges": { grp:"B", players:["Naresh","Sahil","Akshay K","Parth","Swapnil","Kishor","Prajwal","Abhishek Osza","Prajwal (2)","Aniket G","Deepak","Aditi","Snehal"] },
+      "Sheet Super Kings": { grp:"B", players:["Ganesh J","Akshay","Abhimanyu","Dinesh","Shrikant","Aviraj","Rushikesh","Aakash Pol","Meghraj","Upasna","Pratiksha"] }
+    };
+
+    function makeInn(teamA, teamB) {
+      const bat = {};
+      (TEAMS[teamA]?.players || []).forEach(p => bat[p] = { r:0, b:0, f:0, s:0, out:false, how:"" });
+      const bowl = {};
+      (TEAMS[teamB]?.players || []).forEach(p => bowl[p] = { balls:0, r:0, w:0 });
+      const playersA = TEAMS[teamA]?.players || [];
+      const playersB = TEAMS[teamB]?.players || [];
+      return { runs:0, wkts:0, balls:0, striker:playersA[0]||"", nonStriker:playersA[1]||"", bowler:playersB[0]||"", bat, bowl, log:[] };
+    }
+
+    const seed = {
+      title: "Company Cricket League",
+      meta: "Sat, 2 Jan 2027 • Company Cricket Ground • 8 Overs",
+      pin: "1234",
+      syncUrl: "",
+      matches: [
+        { id:"M1", grp:"A", label:"Group A", a:"Accounts Fighter", b:"Standing Seam Pacers", status:"UPCOMING", inn:0, innings:[makeInn("Accounts Fighter","Standing Seam Pacers"), makeInn("Standing Seam Pacers","Accounts Fighter")] },
+        { id:"M2", grp:"B", label:"Group B", a:"Design Star", b:"Puf Challenges", status:"UPCOMING", inn:0, innings:[makeInn("Design Star","Puf Challenges"), makeInn("Puf Challenges","Design Star")] },
+        { id:"M3", grp:"A", label:"Group A", a:"Standing Seam Pacers", b:"PCMC 11", status:"UPCOMING", inn:0, innings:[makeInn("Standing Seam Pacers","PCMC 11"), makeInn("PCMC 11","Standing Seam Pacers")] },
+        { id:"M4", grp:"B", label:"Group B", a:"Puf Challenges", b:"Sheet Super Kings", status:"UPCOMING", inn:0, innings:[makeInn("Puf Challenges","Sheet Super Kings"), makeInn("Sheet Super Kings","Puf Challenges")] },
+        { id:"M5", grp:"A", label:"Group A", a:"Accounts Fighter", b:"PCMC 11", status:"UPCOMING", inn:0, innings:[makeInn("Accounts Fighter","PCMC 11"), makeInn("PCMC 11","Accounts Fighter")] },
+        { id:"M6", grp:"B", label:"Group B", a:"Design Star", b:"Sheet Super Kings", status:"UPCOMING", inn:0, innings:[makeInn("Design Star","Sheet Super Kings"), makeInn("Sheet Super Kings","Design Star")] },
+        { id:"SF1", grp:"KO", label:"Semi-Final 1 (A1 vs B2)", a:"TBD (A1)", b:"TBD (B2)", status:"UPCOMING", inn:0, innings:[makeInn("Accounts Fighter","Puf Challenges"), makeInn("Puf Challenges","Accounts Fighter")] },
+        { id:"SF2", grp:"KO", label:"Semi-Final 2 (B1 vs A2)", a:"TBD (B1)", b:"TBD (A2)", status:"UPCOMING", inn:0, innings:[makeInn("Design Star","Standing Seam Pacers"), makeInn("Standing Seam Pacers","Design Star")] },
+        { id:"F1", grp:"KO", label:"Grand Final", a:"TBD (SF1)", b:"TBD (SF2)", status:"UPCOMING", inn:0, innings:[makeInn("Accounts Fighter","Design Star"), makeInn("Design Star","Accounts Fighter")] }
+      ]
+    };
+
+    let state = (() => {
+      try { const p = JSON.parse(localStorage.getItem(KEY) || "null"); return p && p.matches ? { ...seed, ...p } : JSON.parse(JSON.stringify(seed)); }
+      catch { return JSON.parse(JSON.stringify(seed)); }
+    })();
+    let isAdmin = false, activeMatch = 0, filterGrp = "all";
+    const ov = b => `${Math.floor(b/6)}.${b%6}`;
+
+    function save() {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+      if (isAdmin && state.syncUrl) fetch(state.syncUrl, { method:"POST", mode:"no-cors", body:JSON.stringify(state) }).catch(()=>{});
+    }
+
+    function matchSummary(m) {
+      const aR = m.innings[0].runs, aW = m.innings[0].wkts, aB = m.innings[0].balls;
+      const bR = m.innings[1].runs, bW = m.innings[1].wkts, bB = m.innings[1].balls;
+      if (m.status === "COMPLETED") {
+        if (bR > aR) return `${m.b} won by ${10 - bW} wkts`;
+        if (aR > bR) return `${m.a} won by ${aR - bR} runs`;
+        return "Match Tied";
+      }
+      return m.status === "LIVE" ? "Live in progress" : "Scheduled";
+    }
+
+    function computeStandings() {
+      const map = {};
+      Object.entries(TEAMS).forEach(([name,t]) => map[name] = { name, grp:t.grp, p:0, w:0, l:0, pts:0, rf:0, bf:0, ra:0, ba:0 });
+      state.matches.filter(m => m.grp !== "KO" && m.status === "COMPLETED").forEach(m => {
+        const A = map[m.a], B = map[m.b];
+        if (!A || !B) return;
+        const aR = m.innings[0].runs, aB = Math.max(1, m.innings[0].balls);
+        const bR = m.innings[1].runs, bB = Math.max(1, m.innings[1].balls);
+        A.p++; B.p++;
+        A.rf += aR; A.bf += aB; A.ra += bR; A.ba += bB;
+        B.rf += bR; B.bf += bB; B.ra +=
