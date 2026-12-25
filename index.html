@@ -3,50 +3,143 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Company Cricket League 2027</title>
+  <title>Pushpakian Premier League 2027</title>
   <style>
-    :root { --bg:#071b14; --card:#0d2a20; --line:#1e523f; --text:#effaf4; --muted:#9ec4b4; --accent:#10b981; --danger:#ef4444; --warn:#f59e0b; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
-    .app { max-width:1080px; margin:0 auto; padding:12px; }
-    .top { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; }
-    .top h1 { margin:0; font-size:1.15rem; }
-    .sub { color:var(--muted); font-size:.85rem; margin-top:2px; }
-    .btns { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-    button,input,select { font:inherit; color:var(--text); background:#12392c; border:1px solid var(--line); border-radius:10px; padding:8px 11px; }
-    button { cursor:pointer; }
-    button.primary { background:var(--accent); color:#042117; border:none; font-weight:700; }
-    button.warn { background:rgba(245,158,11,.18); border-color:var(--warn); color:#fde68a; }
-    button.danger { background:var(--danger); border:none; font-weight:700; }
-    .tabs { display:flex; gap:8px; overflow-x:auto; margin:12px 0; padding-bottom:4px; }
-    .tab.active { background:var(--accent); color:#042117; border:none; font-weight:700; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
-    .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:12px; }
-    .grid3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px; }
-    .pill { display:inline-block; background:#144132; border:1px solid var(--line); border-radius:999px; padding:3px 9px; font-size:.78rem; margin:2px; }
-    .badge { display:inline-block; padding:3px 8px; border-radius:999px; font-size:.75rem; font-weight:700; background:#144132; color:#a7f3d0; }
-    .badge.live { background:rgba(239,68,68,.2); color:#fecaca; border:1px solid rgba(239,68,68,.5); }
-    .badge.done { background:rgba(16,185,129,.2); color:#a7f3d0; border:1px solid rgba(16,185,129,.5); }
-    .score-box { background:#092018; border:1px solid var(--line); border-radius:12px; padding:12px; }
-    .score-big { font-size:1.55rem; font-weight:800; }
-    .muted { color:var(--muted); font-size:.84rem; }
-    table { width:100%; border-collapse:collapse; font-size:.88rem; }
-    th,td { padding:8px 6px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
-    .dismissal { color:#fca5a5; font-size:.78rem; margin-top:2px; }
-    .admin-only { display:none !important; }
-    body.admin .admin-only { display:inline-flex !important; }
-    body.admin .admin-block { display:block !important; }
-    .admin-block { display:none !important; }
-    .balls { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
-    .ball { width:28px; height:28px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:.78rem; font-weight:700; background:#144132; border:1px solid var(--line); }
-    .ball.wk { background:#7f1d1d; border-color:#ef4444; }
-    .ball.four { background:#065f46; border-color:#10b981; }
-    .ball.six { background:#92400e; border-color:#f59e0b; }
-    @media (max-width:520px) { .btns { width:100%; } .btns button { flex:1 1 auto; } }
+    :root {
+      --bg: #071b14;
+      --card: #0d2a20;
+      --card2: #092018;
+      --line: #1e523f;
+      --text: #effaf4;
+      --muted: #9ec4b4;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .app { max-width: 1120px; margin: 0 auto; padding: 12px; }
+    .err-banner {
+      display: none;
+      background: #450a0a;
+      border: 1px solid #ef4444;
+      color: #fecaca;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+    }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .top h1 { margin: 0; font-size: 1.2rem; }
+    .sub { color: var(--muted); font-size: 0.85rem; margin-top: 3px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, input, select {
+      font: inherit;
+      color: var(--text);
+      background: #12392c;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 11px;
+    }
+    button { cursor: pointer; }
+    button.primary { background: var(--accent); color: #042117; border: none; font-weight: 700; }
+    button.warn { background: rgba(245, 158, 11, 0.18); border-color: var(--warn); color: #fde68a; }
+    button.danger { background: var(--danger); border: none; font-weight: 700; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .tab.active { background: var(--accent); color: #042117; border: none; font-weight: 700; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .notice {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .pill {
+      display: inline-block;
+      background: #144132;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.78rem;
+      margin: 2px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #144132;
+      color: #a7f3d0;
+    }
+    .badge.live { background: rgba(239, 68, 68, 0.22); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.55); }
+    .badge.done { background: rgba(16, 185, 129, 0.22); color: #a7f3d0; border: 1px solid rgba(16, 185, 129, 0.55); }
+    .score-box { background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    .score-big { font-size: 1.55rem; font-weight: 800; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    .dismissal { color: #fca5a5; font-size: 0.78rem; margin-top: 2px; }
+    .admin-only { display: none !important; }
+    body.admin .admin-only { display: inline-flex !important; }
+    body.admin .admin-block { display: block !important; }
+    .admin-block { display: none !important; }
+    .balls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .ball {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 700;
+      background: #144132; border: 1px solid var(--line);
+    }
+    .ball.wk { background: #7f1d1d; border-color: #ef4444; }
+    .ball.four { background: #065f46; border-color: #10b981; }
+    .ball.six { background: #92400e; border-color: #f59e0b; }
+    @media (max-width: 520px) {
+      .btns { width: 100%; }
+      .btns button { flex: 1 1 auto; }
+      .tab { flex: 1 1 calc(33.33% - 8px); text-align: center; padding: 8px 6px; font-size: 0.82rem; }
+    }
   </style>
 </head>
 <body>
   <div class="app">
+    <div id="errBanner" class="err-banner"></div>
+
     <div class="top">
       <div>
         <h1 id="hdrTitle">Company Cricket League</h1>
@@ -65,6 +158,11 @@
       <button class="tab" data-tab="scorer" type="button">Live Scorer</button>
       <button class="tab" data-tab="teams" type="button">Teams & Squads</button>
       <button class="tab" data-tab="rules" type="button">Rules & Sync</button>
+    </div>
+
+    <div class="notice">
+      <span id="noticeText">Reporting at 7:30 AM • Toss 15 mins before first ball • Sat, 2 Jan 2027</span>
+      <button id="editNoticeBtn" class="admin-only" type="button">Edit</button>
     </div>
 
     <section id="tab-fixtures" class="card">
@@ -173,11 +271,14 @@
 
     <section id="tab-rules" class="card" style="display:none">
       <h2 style="margin-top:0">Rules & Live Sync</h2>
-      <p class="muted">Viewers see all scores, teams, and results in Read-Only mode. Only Admins with the PIN can edit. Optional: paste a Google Apps Script Web App URL so all phones pull one shared feed.</p>
+      <p class="muted">
+        All employees open this link in <strong>Viewer (Read-Only)</strong> mode. Only Admins with the PIN (default <code>1234</code>) can edit scores, headers, or settings. Optional: paste a Google Apps Script Web App URL below so all devices pull one shared feed.
+      </p>
       <div class="admin-block">
         <div class="btns" style="margin-bottom:10px">
           <input id="syncUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1;min-width:240px" />
           <button id="saveSyncBtn" class="primary" type="button">Save Sync URL</button>
+          <button id="pullSyncBtn" type="button">Pull Now</button>
         </div>
         <div class="btns">
           <button id="changePinBtn" type="button">Change Admin PIN</button>
@@ -189,75 +290,329 @@
   </div>
 
   <script>
-    const KEY = "ccl_2027_full_v1";
-    const TEAMS = {
-      "Accounts Fighter": { grp:"A", players:["M Jedhe","Shekhar","Pratik","Shivraj","Akshay Patil","Kiran Y","Kiran A","Harish","Abhishek P","Aparna","Vruhsali"] },
-      "Standing Seam Pacers": { grp:"A", players:["Manoj","Jayesh Dabi","Sangram","Nikhil","Varad","Narayan","Samarth","Aryan","Shubham","Kaveri","Mayuri"] },
-      "PCMC 11": { grp:"A", players:["Pravin","Sagar","Aaba","Amit","Yogesh K","Aniket S","Akash J","Abhay G","Alok","Mahananda"] },
-      "Design Star": { grp:"B", players:["Prasad","Kiran B","Ashitosh","Pranit","Akshay D","Rahul","Ganesh","Pankaj","Kirti","Anjali","Akansha","Harshada"] },
-      "Puf Challenges": { grp:"B", players:["Naresh","Sahil","Akshay K","Parth","Swapnil","Kishor","Prajwal","Abhishek Osza","Prajwal (2)","Aniket G","Deepak","Aditi","Snehal"] },
-      "Sheet Super Kings": { grp:"B", players:["Ganesh J","Akshay","Abhimanyu","Dinesh","Shrikant","Aviraj","Rushikesh","Aakash Pol","Meghraj","Upasna","Pratiksha"] }
-    };
+    window.addEventListener("error", function (e) {
+      const b = document.getElementById("errBanner");
+      if (b) { b.style.display = "block"; b.textContent = "App error: " + (e.message || "Unknown error"); }
+    });
 
-    function makeInn(teamA, teamB) {
-      const bat = {};
-      (TEAMS[teamA]?.players || []).forEach(p => bat[p] = { r:0, b:0, f:0, s:0, out:false, how:"" });
-      const bowl = {};
-      (TEAMS[teamB]?.players || []).forEach(p => bowl[p] = { balls:0, r:0, w:0 });
-      const playersA = TEAMS[teamA]?.players || [];
-      const playersB = TEAMS[teamB]?.players || [];
-      return { runs:0, wkts:0, balls:0, striker:playersA[0]||"", nonStriker:playersA[1]||"", bowler:playersB[0]||"", bat, bowl, log:[] };
-    }
+    (function () {
+      const KEY = "ppl_2027_final_v1";
+      const TEAMS = {
+        "Accounts Fighter": { grp: "A", players: ["M Jedhe","Shekhar","Pratik","Shivraj","Akshay Patil","Kiran Y","Kiran A","Harish","Abhishek P","Aparna","Vruhsali"] },
+        "Standing Seam Pacers": { grp: "A", players: ["Manoj","Jayesh Dabi","Sangram","Nikhil","Varad","Narayan","Samarth","Aryan","Shubham","Kaveri","Mayuri"] },
+        "PCMC 11": { grp: "A", players: ["Pravin","Sagar","Aaba","Amit","Yogesh K","Aniket S","Akash J","Abhay G","Alok","Mahananda"] },
+        "Design Star": { grp: "B", players: ["Prasad","Kiran B","Ashitosh","Pranit","Akshay D","Rahul","Ganesh","Pankaj","Kirti","Anjali","Akansha","Harshada"] },
+        "Puf Challenges": { grp: "B", players: ["Naresh","Sahil","Akshay K","Parth","Swapnil","Kishor","Prajwal","Abhishek Osza","Prajwal (2)","Aniket G","Deepak","Aditi","Snehal"] },
+        "Sheet Super Kings": { grp: "B", players: ["Ganesh J","Akshay","Abhimanyu","Dinesh","Shrikant","Aviraj","Rushikesh","Aakash Pol","Meghraj","Upasna","Pratiksha"] }
+      };
 
-    const seed = {
-      title: "Company Cricket League",
-      meta: "Sat, 2 Jan 2027 • Company Cricket Ground • 8 Overs",
-      pin: "1234",
-      syncUrl: "",
-      matches: [
-        { id:"M1", grp:"A", label:"Group A", a:"Accounts Fighter", b:"Standing Seam Pacers", status:"UPCOMING", inn:0, innings:[makeInn("Accounts Fighter","Standing Seam Pacers"), makeInn("Standing Seam Pacers","Accounts Fighter")] },
-        { id:"M2", grp:"B", label:"Group B", a:"Design Star", b:"Puf Challenges", status:"UPCOMING", inn:0, innings:[makeInn("Design Star","Puf Challenges"), makeInn("Puf Challenges","Design Star")] },
-        { id:"M3", grp:"A", label:"Group A", a:"Standing Seam Pacers", b:"PCMC 11", status:"UPCOMING", inn:0, innings:[makeInn("Standing Seam Pacers","PCMC 11"), makeInn("PCMC 11","Standing Seam Pacers")] },
-        { id:"M4", grp:"B", label:"Group B", a:"Puf Challenges", b:"Sheet Super Kings", status:"UPCOMING", inn:0, innings:[makeInn("Puf Challenges","Sheet Super Kings"), makeInn("Sheet Super Kings","Puf Challenges")] },
-        { id:"M5", grp:"A", label:"Group A", a:"Accounts Fighter", b:"PCMC 11", status:"UPCOMING", inn:0, innings:[makeInn("Accounts Fighter","PCMC 11"), makeInn("PCMC 11","Accounts Fighter")] },
-        { id:"M6", grp:"B", label:"Group B", a:"Design Star", b:"Sheet Super Kings", status:"UPCOMING", inn:0, innings:[makeInn("Design Star","Sheet Super Kings"), makeInn("Sheet Super Kings","Design Star")] },
-        { id:"SF1", grp:"KO", label:"Semi-Final 1 (A1 vs B2)", a:"TBD (A1)", b:"TBD (B2)", status:"UPCOMING", inn:0, innings:[makeInn("Accounts Fighter","Puf Challenges"), makeInn("Puf Challenges","Accounts Fighter")] },
-        { id:"SF2", grp:"KO", label:"Semi-Final 2 (B1 vs A2)", a:"TBD (B1)", b:"TBD (A2)", status:"UPCOMING", inn:0, innings:[makeInn("Design Star","Standing Seam Pacers"), makeInn("Standing Seam Pacers","Design Star")] },
-        { id:"F1", grp:"KO", label:"Grand Final", a:"TBD (SF1)", b:"TBD (SF2)", status:"UPCOMING", inn:0, innings:[makeInn("Accounts Fighter","Design Star"), makeInn("Design Star","Accounts Fighter")] }
-      ]
-    };
-
-    let state = (() => {
-      try { const p = JSON.parse(localStorage.getItem(KEY) || "null"); return p && p.matches ? { ...seed, ...p } : JSON.parse(JSON.stringify(seed)); }
-      catch { return JSON.parse(JSON.stringify(seed)); }
-    })();
-    let isAdmin = false, activeMatch = 0, filterGrp = "all";
-    const ov = b => `${Math.floor(b/6)}.${b%6}`;
-
-    function save() {
-      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
-      if (isAdmin && state.syncUrl) fetch(state.syncUrl, { method:"POST", mode:"no-cors", body:JSON.stringify(state) }).catch(()=>{});
-    }
-
-    function matchSummary(m) {
-      const aR = m.innings[0].runs, aW = m.innings[0].wkts, aB = m.innings[0].balls;
-      const bR = m.innings[1].runs, bW = m.innings[1].wkts, bB = m.innings[1].balls;
-      if (m.status === "COMPLETED") {
-        if (bR > aR) return `${m.b} won by ${10 - bW} wkts`;
-        if (aR > bR) return `${m.a} won by ${aR - bR} runs`;
-        return "Match Tied";
+      function makeInn(teamA, teamB) {
+        const bat = {};
+        (TEAMS[teamA]?.players || []).forEach(p => bat[p] = { r:0, b:0, f:0, s:0, out:false, how:"" });
+        const bowl = {};
+        (TEAMS[teamB]?.players || []).forEach(p => bowl[p] = { balls:0, r:0, w:0 });
+        const pA = TEAMS[teamA]?.players || [];
+        const pB = TEAMS[teamB]?.players || [];
+        return { runs:0, wkts:0, balls:0, striker:pA[0]||"", nonStriker:pA[1]||"", bowler:pB[0]||"", bat, bowl, log:[] };
       }
-      return m.status === "LIVE" ? "Live in progress" : "Scheduled";
-    }
 
-    function computeStandings() {
-      const map = {};
-      Object.entries(TEAMS).forEach(([name,t]) => map[name] = { name, grp:t.grp, p:0, w:0, l:0, pts:0, rf:0, bf:0, ra:0, ba:0 });
-      state.matches.filter(m => m.grp !== "KO" && m.status === "COMPLETED").forEach(m => {
-        const A = map[m.a], B = map[m.b];
-        if (!A || !B) return;
-        const aR = m.innings[0].runs, aB = Math.max(1, m.innings[0].balls);
-        const bR = m.innings[1].runs, bB = Math.max(1, m.innings[1].balls);
-        A.p++; B.p++;
-        A.rf += aR; A.bf += aB; A.ra += bR; A.ba += bB;
-        B.rf += bR; B.bf += bB; B.ra +=
+      const seed = {
+        title: "Company Cricket League",
+        meta: "Sat, 2 Jan 2027 • Company Cricket Ground • 8 Overs",
+        notice: "Reporting at 7:30 AM • Toss 15 mins before first ball • Sat, 2 Jan 2027",
+        pin: "1234",
+        syncUrl: "",
+        matches: [
+          { id:"M1", grp:"A", label:"Group A", a:"Accounts Fighter", b:"Standing Seam Pacers", status:"UPCOMING", inn:0, innings:[makeInn("Accounts Fighter","Standing Seam Pacers"), makeInn("Standing Seam Pacers","Accounts Fighter")] },
+          { id:"M2", grp:"B", label:"Group B", a:"Design Star", b:"Puf Challenges", status:"UPCOMING", inn:0, innings:[makeInn("Design Star","Puf Challenges"), makeInn("Puf Challenges","Design Star")] },
+          { id:"M3", grp:"A", label:"Group A", a:"Standing Seam Pacers", b:"PCMC 11", status:"UPCOMING", inn:0, innings:[makeInn("Standing Seam Pacers","PCMC 11"), makeInn("PCMC 11","Standing Seam Pacers")] },
+          { id:"M4", grp:"B", label:"Group B", a:"Puf Challenges", b:"Sheet Super Kings", status:"UPCOMING", inn:0, innings:[makeInn("Puf Challenges","Sheet Super Kings"), makeInn("Sheet Super Kings","Puf Challenges")] },
+          { id:"M5", grp:"A", label:"Group A", a:"Accounts Fighter", b:"PCMC 11", status:"UPCOMING", inn:0, innings:[makeInn("Accounts Fighter","PCMC 11"), makeInn("PCMC 11","Accounts Fighter")] },
+          { id:"M6", grp:"B", label:"Group B", a:"Design Star", b:"Sheet Super Kings", status:"UPCOMING", inn:0, innings:[makeInn("Design Star","Sheet Super Kings"), makeInn("Sheet Super Kings","Design Star")] },
+          { id:"SF1", grp:"KO", label:"Semi-Final 1 (A1 vs B2)", a:"TBD (A1)", b:"TBD (B2)", status:"UPCOMING", inn:0, innings:[makeInn("Accounts Fighter","Puf Challenges"), makeInn("Puf Challenges","Accounts Fighter")] },
+          { id:"SF2", grp:"KO", label:"Semi-Final 2 (B1 vs A2)", a:"TBD (B1)", b:"TBD (A2)", status:"UPCOMING", inn:0, innings:[makeInn("Design Star","Standing Seam Pacers"), makeInn("Standing Seam Pacers","Design Star")] },
+          { id:"F1", grp:"KO", label:"Grand Final", a:"TBD (SF1)", b:"TBD (SF2)", status:"UPCOMING", inn:0, innings:[makeInn("Accounts Fighter","Design Star"), makeInn("Design Star","Accounts Fighter")] }
+        ]
+      };
+
+      let state = (() => {
+        try {
+          const raw = localStorage.getItem(KEY);
+          if (!raw) return JSON.parse(JSON.stringify(seed));
+          const parsed = JSON.parse(raw);
+          return parsed && Array.isArray(parsed.matches) ? { ...seed, ...parsed } : JSON.parse(JSON.stringify(seed));
+        } catch { return JSON.parse(JSON.stringify(seed)); }
+      })();
+
+      let isAdmin = false;
+      let activeMatch = 0;
+      let filterGrp = "all";
+      const ov = b => `${Math.floor(b / 6)}.${b % 6}`;
+
+      function save() {
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+        if (isAdmin && state.syncUrl) {
+          fetch(state.syncUrl, { method: "POST", mode: "no-cors", body: JSON.stringify(state) }).catch(() => {});
+        }
+      }
+
+      async function pullCloud() {
+        if (!state.syncUrl) return;
+        try {
+          const res = await fetch(state.syncUrl);
+          if (!res.ok) return;
+          const remote = await res.json();
+          if (remote && Array.isArray(remote.matches)) {
+            state = { ...state, ...remote, pin: state.pin };
+            render();
+          }
+        } catch {}
+      }
+
+      function matchSummary(m) {
+        const aR = m.innings[0].runs, aW = m.innings[0].wkts;
+        const bR = m.innings[1].runs, bW = m.innings[1].wkts;
+        if (m.status === "COMPLETED") {
+          if (bR > aR) return `${m.b} won by ${10 - bW} wkts`;
+          if (aR > bR) return `${m.a} won by ${aR - bR} runs`;
+          return "Match Tied";
+        }
+        return m.status === "LIVE" ? "Live in progress" : "Scheduled";
+      }
+
+      function computeStandings() {
+        const map = {};
+        Object.entries(TEAMS).forEach(([name, t]) => {
+          map[name] = { name, grp: t.grp, p: 0, w: 0, l: 0, pts: 0, rf: 0, bf: 0, ra: 0, ba: 0 };
+        });
+        state.matches.filter(m => m.grp !== "KO" && m.status === "COMPLETED").forEach(m => {
+          const A = map[m.a], B = map[m.b];
+          if (!A || !B) return;
+          const aR = m.innings[0].runs, aB = Math.max(1, m.innings[0].balls);
+          const bR = m.innings[1].runs, bB = Math.max(1, m.innings[1].balls);
+          A.p++; B.p++;
+          A.rf += aR; A.bf += aB; A.ra += bR; A.ba += bB;
+          B.rf += bR; B.bf += bB; B.ra += aR; B.ba += aB;
+          if (aR > bR) { A.w++; A.pts += 2; B.l++; }
+          else if (bR > aR) { B.w++; B.pts += 2; A.l++; }
+          else { A.pts++; B.pts++; }
+        });
+        const sortFn = (x, y) => y.pts - x.pts || ((y.rf / Math.max(1, y.bf)) - (y.ra / Math.max(1, y.ba))) - ((x.rf / Math.max(1, x.bf)) - (x.ra / Math.max(1, x.ba)));
+        return {
+          grpA: Object.values(map).filter(x => x.grp === "A").sort(sortFn),
+          grpB: Object.values(map).filter(x => x.grp === "B").sort(sortFn)
+        };
+      }
+
+      function render() {
+        document.body.classList.toggle("admin", isAdmin);
+        document.getElementById("hdrTitle").textContent = state.title;
+        document.getElementById("hdrMeta").textContent = state.meta;
+        document.getElementById("noticeText").textContent = state.notice;
+        document.getElementById("rolePill").textContent = isAdmin ? "Admin (Can Edit)" : "Viewer (Read-Only)";
+        document.getElementById("adminBtn").textContent = isAdmin ? "Lock Viewer" : "Admin Unlock";
+        document.getElementById("syncUrlInput").value = state.syncUrl || "";
+
+        const { grpA, grpB } = computeStandings();
+        const sf1 = state.matches.find(m => m.id === "SF1");
+        const sf2 = state.matches.find(m => m.id === "SF2");
+        if (sf1 && grpA[0] && grpB[1]) { sf1.a = grpA[0].name; sf1.b = grpB[1].name; }
+        if (sf2 && grpB[0] && grpA[1]) { sf2.a = grpB[0].name; sf2.b = grpA[1].name; }
+
+        const list = state.matches.filter(m => filterGrp === "all" || m.grp === filterGrp);
+        document.getElementById("fixturesGrid").innerHTML = list.map(m => {
+          const idx = state.matches.indexOf(m);
+          const cls = m.status === "LIVE" ? "live" : m.status === "COMPLETED" ? "done" : "";
+          return `<div class="card" style="margin:0">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span class="muted">${m.id} • ${m.label}</span>
+              <span class="badge ${cls}">${m.status}</span>
+            </div>
+            <div style="margin-top:6px;display:flex;justify-content:space-between"><strong>${m.a}</strong><strong>${m.innings[0].runs}/${m.innings[0].wkts} (${ov(m.innings[0].balls)})</strong></div>
+            <div style="margin-top:4px;display:flex;justify-content:space-between"><strong>${m.b}</strong><strong>${m.innings[1].runs}/${m.innings[1].wkts} (${ov(m.innings[1].balls)})</strong></div>
+            <div class="muted" style="margin-top:6px">${matchSummary(m)}</div>
+            <button style="margin-top:8px" type="button" data-open-match="${idx}">View / Score Match</button>
+          </div>`;
+        }).join("");
+
+        const renderGrp = (rows, id) => {
+          document.getElementById(id).innerHTML = rows.map(r => {
+            const nrr = ((r.rf / Math.max(1, r.bf)) - (r.ra / Math.max(1, r.ba))) * 6;
+            return `<tr><td>${r.name}</td><td>${r.p}</td><td>${r.w}</td><td>${r.l}</td><td>${r.pts}</td><td>${nrr >= 0 ? "+" : ""}${nrr.toFixed(2)}</td></tr>`;
+          }).join("");
+        };
+        renderGrp(grpA, "grpABody");
+        renderGrp(grpB, "grpBBody");
+
+        const sel = document.getElementById("matchSelect");
+        sel.innerHTML = state.matches.map((m, i) => `<option value="${i}" ${i === activeMatch ? "selected" : ""}>${m.id}: ${m.a} vs ${m.b}</option>`).join("");
+        const m = state.matches[activeMatch];
+        const inn = m.innings[m.inn];
+        const batTeam = m.inn === 0 ? m.a : m.b;
+        const bowlTeam = m.inn === 0 ? m.b : m.a;
+
+        document.getElementById("matchResultBanner").textContent = `${m.label} • ${matchSummary(m)} • ${m.inn === 0 ? "1st Innings" : "2nd Innings"}`;
+        document.getElementById("teamALabel").textContent = `${m.a} (1ST INN)`;
+        document.getElementById("teamBLabel").textContent = `${m.b} (2ND INN)`;
+        document.getElementById("scoreAText").textContent = `${m.innings[0].runs}/${m.innings[0].wkts} (${ov(m.innings[0].balls)} ov)`;
+        document.getElementById("scoreBText").textContent = `${m.innings[1].runs}/${m.innings[1].wkts} (${ov(m.innings[1].balls)} ov)`;
+        document.getElementById("statusSel").value = m.status;
+
+        const batNames = Object.keys(inn.bat);
+        const bowlNames = Object.keys(inn.bowl);
+        document.getElementById("strikerSel").innerHTML = batNames.map(p => `<option ${p === inn.striker ? "selected" : ""}>${p}</option>`).join("");
+        document.getElementById("nonStrikerSel").innerHTML = batNames.map(p => `<option ${p === inn.nonStriker ? "selected" : ""}>${p}</option>`).join("");
+        document.getElementById("bowlerSel").innerHTML = bowlNames.map(p => `<option ${p === inn.bowler ? "selected" : ""}>${p}</option>`).join("");
+
+        document.getElementById("recentBalls").innerHTML = inn.log.slice(-12).map(x => {
+          const cls = x.w ? "wk" : x.r === 6 ? "six" : x.r === 4 ? "four" : "";
+          return `<span class="ball ${cls}">${x.w ? "W" : x.r}</span>`;
+        }).join("");
+
+        document.getElementById("batCardTitle").textContent = `${batTeam} — Batting Scorecard`;
+        document.getElementById("batBody").innerHTML = batNames.map(p => {
+          const d = inn.bat[p];
+          const tag = d.out ? `<div class="dismissal">${d.how || "out"}</div>` : (p === inn.striker ? `<span class="pill">Striker*</span>` : p === inn.nonStriker ? `<span class="pill">Non-Str</span>` : `<span class="muted">Yet to bat</span>`);
+          return `<tr><td><strong>${p}</strong>${tag}</td><td>${d.r}</td><td>${d.b}</td><td>${d.f}</td><td>${d.s}</td></tr>`;
+        }).join("");
+
+        document.getElementById("bowlCardTitle").textContent = `${bowlTeam} — Bowling Figures`;
+        document.getElementById("bowlBody").innerHTML = bowlNames.map(p => {
+          const d = inn.bowl[p];
+          return `<tr><td>${p}${p === inn.bowler ? ' <span class="pill">Bowling</span>' : ""}</td><td>${ov(d.balls)}</td><td>${d.r}</td><td>${d.w}</td></tr>`;
+        }).join("");
+
+        document.getElementById("teamsGrid").innerHTML = Object.entries(TEAMS).map(([name, t]) => `
+          <div class="card" style="margin:0">
+            <div style="display:flex;justify-content:space-between"><strong>${name}</strong><span class="pill">Group ${t.grp}</span></div>
+            <div style="margin-top:8px">${t.players.map(p => `<span class="pill">${p}</span>`).join("")}</div>
+          </div>`).join("");
+      }
+
+      window.openMatch = function (i) {
+        activeMatch = Number(i) || 0;
+        document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === "scorer"));
+        ["fixtures", "standings", "scorer", "teams", "rules"].forEach(id => {
+          document.getElementById("tab-" + id).style.display = id === "scorer" ? "block" : "none";
+        });
+        render();
+      };
+
+      document.addEventListener("click", function (e) {
+        const openBtn = e.target.closest("[data-open-match]");
+        if (openBtn) { window.openMatch(openBtn.dataset.openMatch); return; }
+
+        const tabBtn = e.target.closest(".tab");
+        if (tabBtn) {
+          document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+          tabBtn.classList.add("active");
+          ["fixtures", "standings", "scorer", "teams", "rules"].forEach(id => {
+            document.getElementById("tab-" + id).style.display = id === tabBtn.dataset.tab ? "block" : "none";
+          });
+          return;
+        }
+
+        const fltBtn = e.target.closest(".flt");
+        if (fltBtn) {
+          filterGrp = fltBtn.dataset.filter;
+          document.querySelectorAll(".flt").forEach(x => x.classList.remove("primary"));
+          fltBtn.classList.add("primary");
+          render();
+          return;
+        }
+
+        const runBtn = e.target.closest("[data-run]");
+        if (runBtn) {
+          if (!isAdmin) return;
+          const m = state.matches[activeMatch], inn = m.innings[m.inn], r = Number(runBtn.dataset.run);
+          const bat = inn.bat[inn.striker], bowl = inn.bowl[inn.bowler];
+          inn.runs += r; inn.balls++;
+          if (bat) { bat.r += r; bat.b++; if (r === 4) bat.f++; if (r === 6) bat.s++; }
+          if (bowl) { bowl.r += r; bowl.balls++; }
+          inn.log.push({ r, w: 0, batter: inn.striker, bowler: inn.bowler });
+          if (r % 2 === 1) [inn.striker, inn.nonStriker] = [inn.nonStriker, inn.striker];
+          if (inn.balls % 6 === 0) [inn.striker, inn.nonStriker] = [inn.nonStriker, inn.striker];
+          save(); render();
+        }
+      });
+
+      document.getElementById("adminBtn").addEventListener("click", () => {
+        if (isAdmin) { isAdmin = false; render(); return; }
+        const p = prompt("Enter Admin PIN:");
+        if (p === state.pin) { isAdmin = true; render(); }
+        else if (p !== null) { alert("Wrong PIN."); }
+      });
+
+      document.getElementById("editHdrBtn").addEventListener("click", () => {
+        if (!isAdmin) return;
+        const t = prompt("League Name:", state.title);
+        const m = prompt("Date / Venue / Overs:", state.meta);
+        if (t) state.title = t.trim();
+        if (m) state.meta = m.trim();
+        save(); render();
+      });
+
+      document.getElementById("editNoticeBtn").addEventListener("click", () => {
+        if (!isAdmin) return;
+        const n = prompt("Notice text:", state.notice);
+        if (n) state.notice = n.trim();
+        save(); render();
+      });
+
+      document.getElementById("matchSelect").addEventListener("change", e => { activeMatch = Number(e.target.value); render(); });
+      document.getElementById("innBtn").addEventListener("click", () => { if (!isAdmin) return; const m = state.matches[activeMatch]; m.inn = m.inn === 0 ? 1 : 0; save(); render(); });
+      document.getElementById("strikerSel").addEventListener("change", e => { if (!isAdmin) return; state.matches[activeMatch].innings[state.matches[activeMatch].inn].striker = e.target.value; save(); render(); });
+      document.getElementById("nonStrikerSel").addEventListener("change", e => { if (!isAdmin) return; state.matches[activeMatch].innings[state.matches[activeMatch].inn].nonStriker = e.target.value; save(); render(); });
+      document.getElementById("bowlerSel").addEventListener("change", e => { if (!isAdmin) return; state.matches[activeMatch].innings[state.matches[activeMatch].inn].bowler = e.target.value; save(); render(); });
+      document.getElementById("swapBtn").addEventListener("click", () => {
+        if (!isAdmin) return;
+        const inn = state.matches[activeMatch].innings[state.matches[activeMatch].inn];
+        [inn.striker, inn.nonStriker] = [inn.nonStriker, inn.striker];
+        save(); render();
+      });
+      document.getElementById("statusSel").addEventListener("change", e => { if (!isAdmin) return; state.matches[activeMatch].status = e.target.value; save(); render(); });
+
+      document.getElementById("wkBtn").addEventListener("click", () => {
+        if (!isAdmin) return;
+        const m = state.matches[activeMatch], inn = m.innings[m.inn];
+        const wType = document.getElementById("wicketTypeSel").value;
+        const bat = inn.bat[inn.striker], bowl = inn.bowl[inn.bowler];
+        inn.wkts++; inn.balls++;
+        if (bat) {
+          bat.b++; bat.out = true;
+          bat.how = wType === "runout" ? `run out (${inn.bowler})` : wType === "lbw" ? `lbw b ${inn.bowler}` : wType === "c" ? `c & b ${inn.bowler}` : `b ${inn.bowler}`;
+        }
+        if (bowl) { bowl.balls++; if (wType !== "runout") bowl.w++; }
+        inn.log.push({ r: 0, w: 1, batter: inn.striker, bowler: inn.bowler });
+        const nextBat = Object.keys(inn.bat).find(p => !inn.bat[p].out && p !== inn.striker && p !== inn.nonStriker);
+        inn.striker = nextBat || inn.nonStriker;
+        if (inn.balls % 6 === 0) [inn.striker, inn.nonStriker] = [inn.nonStriker, inn.striker];
+        save(); render();
+      });
+
+      document.getElementById("undoBtn").addEventListener("click", () => {
+        if (!isAdmin) return;
+        const inn = state.matches[activeMatch].innings[state.matches[activeMatch].inn];
+        const last = inn.log.pop();
+        if (!last) return;
+        inn.runs = Math.max(0, inn.runs - last.r);
+        inn.wkts = Math.max(0, inn.wkts - last.w);
+        inn.balls = Math.max(0, inn.balls - 1);
+        const bat = inn.bat[last.batter], bowl = inn.bowl[last.bowler];
+        if (bat) { bat.r = Math.max(0, bat.r - last.r); bat.b = Math.max(0, bat.b - 1); if (last.r === 4) bat.f = Math.max(0, bat.f - 1); if (last.r === 6) bat.s = Math.max(0, bat.s - 1); if (last.w) { bat.out = false; bat.how = ""; } }
+        if (bowl) { bowl.r = Math.max(0, bowl.r - last.r); bowl.balls = Math.max(0, bowl.balls - 1); if (last.w) bowl.w = Math.max(0, bowl.w - 1); }
+        save(); render();
+      });
+
+      document.getElementById("saveSyncBtn").addEventListener("click", () => { if (!isAdmin) return; state.syncUrl = document.getElementById("syncUrlInput").value.trim(); save(); alert("Sync URL saved."); });
+      document.getElementById("pullSyncBtn").addEventListener("click", () => { if (!isAdmin) return; pullCloud().then(() => alert("Synced latest feed.")); });
+      document.getElementById("changePinBtn").addEventListener("click", () => { if (!isAdmin) return; const p = prompt("New Admin PIN:", state.pin); if (p && p.trim().length >= 4) { state.pin = p.trim(); save(); alert("PIN updated."); } });
+      document.getElementById("exportBtn").addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = "pushpakian-premier-league-2027.json"; a.click(); });
+      document.getElementById("resetBtn").addEventListener("click", () => { if (!isAdmin || !confirm("Reset all matches and scores?")) return; localStorage.removeItem(KEY); state = JSON.parse(JSON.stringify(seed)); render(); });
+
+      render();
+      pullCloud();
+    })();
+  </script>
+</body>
+</html>
