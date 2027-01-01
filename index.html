@@ -459,6 +459,10 @@
             <button type="button" class="warn" id="undoBtn">Undo Ball</button>
           </div>
           <div class="hero-actions">
+            <label class="muted" style="display:inline-flex;align-items:center;gap:4px">Overs:
+              <input id="matchOversInput" type="number" min="1" max="50" style="width:62px;padding:5px 7px" />
+            </label>
+            <button id="saveOversBtn" class="sm primary" type="button">Set Overs</button>
             <select id="statusSel">
               <option value="UPCOMING">UPCOMING</option>
               <option value="LIVE">LIVE</option>
@@ -614,8 +618,13 @@
       const OWNER_EMAIL = "sangramkolte@pushpakinfra.com";
       const DEFAULT_PIN = "12345";
       const ALLOWED_VIEWER_DOMAINS = ["@pushpakinfra.com", "@coloursteel.com"];
-      const MAX_OVERS = 6;
-      const MAX_BALLS = MAX_OVERS * 6;
+      const DEFAULT_OVERS = 6;
+      function maxOversFor(m) {
+        return Math.max(1, Math.min(50, Number(m?.overs || state.defaultOvers || DEFAULT_OVERS)));
+      }
+      function maxBallsFor(m) {
+        return maxOversFor(m) * 6;
+      }
       const MAX_WKTS = 10;
 
       const defaultTeams = {
@@ -740,34 +749,31 @@
       let pendingPinChangeEmail = null;
       const SESSION_KEY = "ppl_2027_session_v1";
 
-function persistSession() {
-  try {
-    sessionStorage.setItem(
-      SESSION_KEY,
-      JSON.stringify({ admin: activeAdmin, viewer: activeViewerEmail })
-    );
-  } catch {}
-}
+      function persistSession() {
+        try {
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify({ admin: activeAdmin, viewer: activeViewerEmail }));
+        } catch {}
+      }
 
-function restoreSession() {
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
-    if (!raw) return;
-    const s = JSON.parse(raw);
-    ensureAdminAuth();
-    const adminEmail = norm(s.admin);
-    if (
-      adminEmail &&
-      (state.admins || []).map(norm).includes(adminEmail) &&
-      !state.adminAuth[adminEmail]?.mustChangePin
-    ) {
-      activeAdmin = adminEmail;
-      activeViewerEmail = null;
-    } else if (s.viewer) {
-      activeViewerEmail = norm(s.viewer);
-    }
-  } catch {}
-}
+      function restoreSession() {
+        try {
+          const raw = sessionStorage.getItem(SESSION_KEY);
+          if (!raw) return;
+          const s = JSON.parse(raw);
+          ensureAdminAuth();
+          const adminEmail = norm(s.admin);
+          if (
+            adminEmail &&
+            (state.admins || []).map(norm).includes(adminEmail) &&
+            !state.adminAuth[adminEmail]?.mustChangePin
+          ) {
+            activeAdmin = adminEmail;
+            activeViewerEmail = null;
+          } else if (s.viewer) {
+            activeViewerEmail = norm(s.viewer);
+          }
+        } catch {}
+      }
       let activeMatch = 0;
       let filterGrp = "all";
 
@@ -809,10 +815,10 @@ function restoreSession() {
         if (m.status === "LIVE") {
           if (m.inn === 1) {
             const need = Math.max(0, aR - bR + 1);
-            const rem = Math.max(0, MAX_BALLS - m.innings[1].balls);
+            const rem = Math.max(0, maxBallsFor(m) - m.innings[1].balls);
             return `${m.b} need ${need} runs in ${rem} balls`;
           }
-          return `1st Innings Live (${ov(m.innings[0].balls)}/${MAX_OVERS} ov)`;
+          return `1st Innings Live (${ov(m.innings[0].balls)}/${maxOversFor(m)} ov)`;
         }
         return "Scheduled";
       }
@@ -882,7 +888,7 @@ function restoreSession() {
           [inn.striker, inn.nonStriker] = [inn.nonStriker, inn.striker];
         }
 
-        const innOver = inn.balls >= MAX_BALLS || inn.wkts >= MAX_WKTS;
+        const innOver = inn.balls >= maxBallsFor(m) || inn.wkts >= MAX_WKTS;
         const targetChased = m.inn === 1 && inn.runs > m.innings[0].runs;
         if (targetChased) {
           m.status = "COMPLETED";
@@ -968,13 +974,15 @@ function restoreSession() {
         document.getElementById("matchResultBanner").textContent = `${m.label} • ${matchSummary(m)}`;
         document.getElementById("targetInfo").textContent = m.inn === 1
           ? `2nd Innings • Target ${m.innings[0].runs + 1}`
-          : `1st Innings • ${MAX_OVERS} Overs Max (Auto-switches)`;
+          : `1st Innings • ${maxOversFor(m)} Overs Max (Auto-switches)`;
 
         document.getElementById("teamALabel").textContent = `${m.a} (1ST INN)`;
         document.getElementById("teamBLabel").textContent = `${m.b} (2ND INN)`;
-        document.getElementById("scoreAText").textContent = `${m.innings[0].runs}/${m.innings[0].wkts} (${ov(m.innings[0].balls)}/${MAX_OVERS} ov)`;
-        document.getElementById("scoreBText").textContent = `${m.innings[1].runs}/${m.innings[1].wkts} (${ov(m.innings[1].balls)}/${MAX_OVERS} ov)`;
+        document.getElementById("scoreAText").textContent = `${m.innings[0].runs}/${m.innings[0].wkts} (${ov(m.innings[0].balls)}/${maxOversFor(m)} ov)`;
+        document.getElementById("scoreBText").textContent = `${m.innings[1].runs}/${m.innings[1].wkts} (${ov(m.innings[1].balls)}/${maxOversFor(m)} ov)`;
         document.getElementById("statusSel").value = m.status;
+        const ovInp = document.getElementById("matchOversInput");
+        if (ovInp) ovInp.value = maxOversFor(m);
 
         const batD = inn.bat[inn.striker] || { r: 0, b: 0, f: 0, s: 0 };
         const nonD = inn.bat[inn.nonStriker] || { r: 0, b: 0, f: 0, s: 0 };
@@ -999,7 +1007,7 @@ function restoreSession() {
         document.getElementById("crrStat").textContent = `CRR ${crr}`;
         if (m.inn === 1 && m.status !== "COMPLETED") {
           const need = Math.max(0, m.innings[0].runs - inn.runs + 1);
-          const remB = Math.max(1, MAX_BALLS - inn.balls);
+          const remB = Math.max(1, maxBallsFor(m) - inn.balls);
           document.getElementById("rrrStat").textContent = `RRR ${((need / remB) * 6).toFixed(2)} (Need ${need})`;
         } else {
           document.getElementById("rrrStat").textContent = m.inn === 0 ? "1st Innings" : "Match Completed";
@@ -1145,6 +1153,7 @@ function restoreSession() {
         if (isAdmin() || activeViewerEmail) {
           activeAdmin = null;
           activeViewerEmail = null;
+          persistSession();
           render();
           return;
         }
@@ -1183,6 +1192,7 @@ function restoreSession() {
             return;
           }
           activeAdmin = email;
+          persistSession();
           render();
           return;
         }
@@ -1192,6 +1202,7 @@ function restoreSession() {
         if (isAllowedCompany) {
           activeAdmin = null;
           activeViewerEmail = email;
+          persistSession();
           modal.classList.remove("open");
           render();
           if (isListedAdmin) {
@@ -1221,6 +1232,7 @@ function restoreSession() {
         };
         activeAdmin = pendingPinChangeEmail;
         pendingPinChangeEmail = null;
+        persistSession();
         forcePinModal.classList.remove("open");
         save();
         render();
@@ -1506,6 +1518,16 @@ function restoreSession() {
       document.getElementById("nonStrikerSel").addEventListener("change", e => { if (!isAdmin()) return; state.matches[activeMatch].innings[state.matches[activeMatch].inn].nonStriker = e.target.value; save(); render(); });
       document.getElementById("bowlerSel").addEventListener("change", e => { if (!isAdmin()) return; state.matches[activeMatch].innings[state.matches[activeMatch].inn].bowler = e.target.value; save(); render(); });
       document.getElementById("swapBtn").addEventListener("click", () => { if (!isAdmin()) return; const inn = state.matches[activeMatch].innings[state.matches[activeMatch].inn]; [inn.striker, inn.nonStriker] = [inn.nonStriker, inn.striker]; save(); render(); });
+      document.getElementById("saveOversBtn").addEventListener("click", () => {
+        if (!isAdmin()) return;
+        const m = state.matches[activeMatch];
+        const val = Math.max(1, Math.min(50, Number(document.getElementById("matchOversInput").value) || DEFAULT_OVERS));
+        m.overs = val;
+        save();
+        render();
+        alert(`${m.id} overs updated to ${val}.`);
+      });
+
       document.getElementById("statusSel").addEventListener("change", e => { if (!isAdmin()) return; state.matches[activeMatch].status = e.target.value; save(); render(); });
 
       document.getElementById("addAdminBtn").addEventListener("click", () => {
@@ -1532,6 +1554,7 @@ function restoreSession() {
       document.getElementById("exportBtn").addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = "pushpakian-premier-league-2027.json"; a.click(); });
       document.getElementById("resetBtn").addEventListener("click", () => { if (!isAdmin() || !confirm("Reset entire tournament data?")) return; localStorage.removeItem(KEY); state = JSON.parse(JSON.stringify(seed)); render(); });
 
+      restoreSession();
       render();
       pullCloud();
       // Auto-refresh every 12 seconds for viewers when Live Cloud Sync is connected
