@@ -738,6 +738,36 @@
       let activeAdmin = null;
       let activeViewerEmail = null;
       let pendingPinChangeEmail = null;
+      const SESSION_KEY = "ppl_2027_session_v1";
+
+function persistSession() {
+  try {
+    sessionStorage.setItem(
+      SESSION_KEY,
+      JSON.stringify({ admin: activeAdmin, viewer: activeViewerEmail })
+    );
+  } catch {}
+}
+
+function restoreSession() {
+  try {
+    const raw = sessionStorage.getItem(SESSION_KEY);
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    ensureAdminAuth();
+    const adminEmail = norm(s.admin);
+    if (
+      adminEmail &&
+      (state.admins || []).map(norm).includes(adminEmail) &&
+      !state.adminAuth[adminEmail]?.mustChangePin
+    ) {
+      activeAdmin = adminEmail;
+      activeViewerEmail = null;
+    } else if (s.viewer) {
+      activeViewerEmail = norm(s.viewer);
+    }
+  } catch {}
+}
       let activeMatch = 0;
       let filterGrp = "all";
 
