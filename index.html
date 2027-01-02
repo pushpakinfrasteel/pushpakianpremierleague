@@ -664,9 +664,31 @@
         title: "Pushpakian Premier League 2027",
         meta: "Sat, 2 Jan 2027 • Start: 4:00 PM • 6 Overs • 45 min per match",
         notice: "Reporting at 3:30 PM • Toss 15 mins before first ball • Sat, 2 Jan 2027",
-        admins: [OWNER_EMAIL],
+        admins: [
+          "sangramkolte@pushpakinfra.com",
+          "manoj.m@pushpakinfra.com",
+          "prasadthopate@coloursteel.com",
+          "akshaykapare@pushpakinfra.com",
+          "machindrajedhe@pushpakinfra.com",
+          "pushpak5@coloursteel.com",
+          "pushpak1@coloursteel.com",
+          "ganeshjedhe@pushpakinfra.com",
+          "nareshtangade@pushpakinfra.com",
+          "sahilwalunj@pushpakinfra.com",
+          "manojmagdum@pushpakinfra.com"
+        ],
         adminAuth: {
-          [OWNER_EMAIL]: { pinHash: "seed_pin:12345", mustChangePin: false }
+          "sangramkolte@pushpakinfra.com": { pinHash: "seed_pin:12345", mustChangePin: false },
+          "manoj.m@pushpakinfra.com": { pinHash: "seed_pin:12345", mustChangePin: false },
+          "prasadthopate@coloursteel.com": { pinHash: "seed_pin:12345", mustChangePin: false },
+          "akshaykapare@pushpakinfra.com": { pinHash: "seed_pin:12345", mustChangePin: false },
+          "machindrajedhe@pushpakinfra.com": { pinHash: "seed_pin:12345", mustChangePin: false },
+          "pushpak5@coloursteel.com": { pinHash: "seed_pin:12345", mustChangePin: false },
+          "pushpak1@coloursteel.com": { pinHash: "seed_pin:12345", mustChangePin: false },
+          "ganeshjedhe@pushpakinfra.com": { pinHash: "seed_pin:12345", mustChangePin: false },
+          "nareshtangade@pushpakinfra.com": { pinHash: "seed_pin:12345", mustChangePin: false },
+          "sahilwalunj@pushpakinfra.com": { pinHash: "seed_pin:12345", mustChangePin: false },
+          "manojmagdum@pushpakinfra.com": { pinHash: "seed_pin:12345", mustChangePin: false }
         },
         syncUrl: "",
         teams: defaultTeams,
@@ -691,7 +713,13 @@
           const raw = localStorage.getItem(KEY);
           if (!raw) return JSON.parse(JSON.stringify(seed));
           const parsed = JSON.parse(raw);
-          return parsed && Array.isArray(parsed.matches) && parsed.teams ? { ...seed, ...parsed } : JSON.parse(JSON.stringify(seed));
+          if (!parsed || !Array.isArray(parsed.matches) || !parsed.teams) return JSON.parse(JSON.stringify(seed));
+          const mergedAdmins = Array.from(new Set([...(parsed.admins || []), ...seed.admins]));
+          const mergedAuth = { ...seed.adminAuth, ...(parsed.adminAuth || {}) };
+          Object.keys(mergedAuth).forEach(k => {
+            if (mergedAuth[k]) mergedAuth[k].mustChangePin = false;
+          });
+          return { ...seed, ...parsed, admins: mergedAdmins, adminAuth: mergedAuth };
         } catch { return JSON.parse(JSON.stringify(seed)); }
       })();
 
@@ -703,7 +731,7 @@
           if (!state.adminAuth[k]) {
             state.adminAuth[k] = {
               pinHash: "seed_pin:" + DEFAULT_PIN,
-              mustChangePin: k !== OWNER_EMAIL
+              mustChangePin: false
             };
           }
         });
@@ -765,7 +793,7 @@
           if (
             adminEmail &&
             (state.admins || []).map(norm).includes(adminEmail) &&
-            !state.adminAuth[adminEmail]?.mustChangePin
+            true
           ) {
             activeAdmin = adminEmail;
             activeViewerEmail = null;
@@ -779,9 +807,8 @@
 
       const isAdmin = () => {
         if (!activeAdmin) return false;
-        ensureAdminAuth();
         const k = norm(activeAdmin);
-        return (state.admins || []).map(norm).includes(k) && !state.adminAuth[k]?.mustChangePin;
+        return (state.admins || []).map(norm).includes(k);
       };
 
       function save() {
@@ -1174,23 +1201,16 @@
         }
         const isListedAdmin = (state.admins || []).map(norm).includes(email);
 
-        if (isListedAdmin && pin) {
-          const ok = await verifyPin(email, pin);
-          if (!ok) {
-            alert("Incorrect Admin Password/PIN. (Default initial PIN is 12345 unless changed.)");
-            return;
+        if (isListedAdmin) {
+          if (pin) {
+            const ok = await verifyPin(email, pin);
+            if (!ok) {
+              alert("Incorrect Admin Password/PIN. (Default initial PIN is 12345 unless changed.)");
+              return;
+            }
           }
           modal.classList.remove("open");
           activeViewerEmail = null;
-          if (state.adminAuth[email]?.mustChangePin) {
-            pendingPinChangeEmail = email;
-            document.getElementById("forcePinSubtitle").textContent = "First-time login: please set your own Password/PIN before scoring or editing.";
-            document.getElementById("newPinInput").value = "";
-            document.getElementById("confirmPinInput").value = "";
-            forcePinModal.classList.add("open");
-            document.getElementById("newPinInput").focus();
-            return;
-          }
           activeAdmin = email;
           persistSession();
           render();
@@ -1542,7 +1562,7 @@
           state.admins.push(email);
         }
         ensureAdminAuth();
-        state.adminAuth[email] = { pinHash: "seed_pin:" + initPin, mustChangePin: true };
+        state.adminAuth[email] = { pinHash: "seed_pin:" + initPin, mustChangePin: false };
         save(); render();
         input.value = "";
         pinInp.value = DEFAULT_PIN;
