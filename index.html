@@ -509,6 +509,43 @@
         <h3 style="margin-top:0">Team Scoring Summary</h3>
         <table><thead><tr><th>Team</th><th>Grp</th><th>Inn</th><th>Runs</th><th>Wkts</th><th>Balls</th></tr></thead><tbody id="teamDashBody"></tbody></table>
       </div>
+
+      <div class="card-soft" style="margin-top:12px">
+        <div class="row-between" style="margin-bottom:8px">
+          <div>
+            <h3 style="margin:0">All Match Summary &amp; Scoreboard Archive</h3>
+            <div class="muted">Complete record of current, live, completed &amp; upcoming matches for future reference</div>
+          </div>
+          <div class="hero-actions">
+            <select id="archiveFilterSel">
+              <option value="ALL">All Matches (9)</option>
+              <option value="PLAYED">Played (Live &amp; Completed)</option>
+              <option value="COMPLETED">Completed Only</option>
+              <option value="LIVE">Live Only</option>
+              <option value="UPCOMING">Upcoming Only</option>
+            </select>
+            <button id="exportArchiveBtn" class="sm primary" type="button">Export Summary CSV</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Match</th>
+                <th>Group / Slot</th>
+                <th>Teams</th>
+                <th>1st Innings</th>
+                <th>2nd Innings</th>
+                <th>Status</th>
+                <th>Result / Note</th>
+                <th>Scoreboard</th>
+              </tr>
+            </thead>
+            <tbody id="allMatchSummaryBody"></tbody>
+          </table>
+        </div>
+        <div id="archiveScoreboardDetail" style="margin-top:12px"></div>
+      </div>
     </section>
 
     <section id="tab-teams" class="card" style="display:none">
@@ -1111,6 +1148,74 @@
         document.getElementById("topBowlBody").innerHTML = topBowl.map(p => `<tr><td><strong>${p.name}</strong></td><td class="muted">${p.team}</td><td>${ov(p.balls)}</td><td>${p.br}</td><td><strong>${p.w}</strong></td></tr>`).join("");
         document.getElementById("teamDashBody").innerHTML = Object.entries(tStats).map(([tName, s]) => `<tr><td><strong>${tName}</strong></td><td>${s.grp}</td><td>${s.inn}</td><td><strong>${s.runs}</strong></td><td>${s.wkts}</td><td>${s.balls}</td></tr>`).join("");
 
+        const archFilter = document.getElementById("archiveFilterSel")?.value || "ALL";
+        const archMatches = state.matches.filter(mt => {
+          const played = mt.status !== "UPCOMING" || mt.innings.some(x => x.balls > 0 || x.runs > 0 || x.wkts > 0);
+          if (archFilter === "PLAYED") return played;
+          if (archFilter === "COMPLETED") return mt.status === "COMPLETED";
+          if (archFilter === "LIVE") return mt.status === "LIVE";
+          if (archFilter === "UPCOMING") return mt.status === "UPCOMING";
+          return true;
+        });
+
+        const archBody = document.getElementById("allMatchSummaryBody");
+        if (archBody) {
+          archBody.innerHTML = archMatches.map(mt => {
+            const idx = state.matches.indexOf(mt);
+            const i0 = mt.innings[0], i1 = mt.innings[1];
+            const cls = mt.status === "LIVE" ? "live" : mt.status === "COMPLETED" ? "done" : "";
+            return `<tr>
+              <td><strong>${mt.id}</strong></td>
+              <td class="muted">${mt.label}</td>
+              <td><strong>${mt.a}</strong> vs <strong>${mt.b}</strong></td>
+              <td>${mt.a}: <strong>${i0.runs}/${i0.wkts}</strong> (${ov(i0.balls)})</td>
+              <td>${mt.b}: <strong>${i1.runs}/${i1.wkts}</strong> (${ov(i1.balls)})</td>
+              <td><span class="badge ${cls}">${mt.status === "LIVE" ? "● LIVE" : mt.status}</span></td>
+              <td class="muted">${matchSummary(mt)}</td>
+              <td><button class="sm" type="button" data-view-archive="${idx}">View Scorecard</button></td>
+            </tr>`;
+          }).join("");
+        }
+
+        const detailEl = document.getElementById("archiveScoreboardDetail");
+        if (detailEl && typeof window.__archiveMatchIdx === "number" && state.matches[window.__archiveMatchIdx]) {
+          const mt = state.matches[window.__archiveMatchIdx];
+          const renderInnCard = (innObj, title, batLbl, bowlLbl) => {
+            const batRows = Object.entries(innObj.bat || {})
+              .filter(([, d]) => d.b > 0 || d.r > 0 || d.out)
+              .map(([p, d]) => `<tr><td><strong>${p}</strong>${d.out ? `<div class="dismissal">${d.how || "out"}</div>` : ""}</td><td>${d.r}</td><td>${d.b}</td><td>${d.f}</td><td>${d.s}</td></tr>`)
+              .join("") || `<tr><td colspan="5" class="muted">No batting activity</td></tr>`;
+            const bowlRows = Object.entries(innObj.bowl || {})
+              .filter(([, d]) => d.balls > 0 || d.r > 0 || d.w > 0)
+              .map(([p, d]) => `<tr><td>${p}</td><td>${ov(d.balls)}</td><td>${d.r}</td><td><strong>${d.w}</strong></td></tr>`)
+              .join("") || `<tr><td colspan="4" class="muted">No bowling activity</td></tr>`;
+            const ballsHtml = (innObj.log || []).map(x => {
+              const cls = x.w ? "wk" : x.ex ? "ex" : x.r === 6 ? "six" : x.r === 4 ? "four" : "";
+              return `<span class="ball ${cls}">${x.w ? "W" : x.ex ? x.ex : x.r}</span>`;
+            }).join("");
+            return `<div class="card-soft">
+              <div class="row-between"><strong>${title}</strong><span class="pill">${innObj.runs}/${innObj.wkts} (${ov(innObj.balls)} ov)</span></div>
+              <div class="balls" style="margin-bottom:8px">${ballsHtml || '<span class="muted">No balls logged</span>'}</div>
+              <div class="grid2">
+                <div><div class="muted" style="margin-bottom:4px"><strong>${batLbl} Batting</strong></div><table><thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr></thead><tbody>${batRows}</tbody></table></div>
+                <div><div class="muted" style="margin-bottom:4px"><strong>${bowlLbl} Bowling</strong></div><table><thead><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th></tr></thead><tbody>${bowlRows}</tbody></table></div>
+              </div>
+            </div>`;
+          };
+          detailEl.innerHTML = `<div class="card" style="margin-bottom:0;background:#f8fafc">
+            <div class="row-between" style="margin-bottom:10px">
+              <div><strong>Full Scoreboard: ${mt.id} — ${mt.a} vs ${mt.b}</strong><div class="muted">${mt.label} • ${matchSummary(mt)}</div></div>
+              <button class="sm" type="button" id="closeArchiveDetailBtn">Close</button>
+            </div>
+            <div class="grid2">
+              ${renderInnCard(mt.innings[0], "1st Innings", mt.a, mt.b)}
+              ${renderInnCard(mt.innings[1], "2nd Innings", mt.b, mt.a)}
+            </div>
+          </div>`;
+        } else if (detailEl) {
+          detailEl.innerHTML = "";
+        }
+
         document.getElementById("teamsGrid").innerHTML = Object.entries(state.teams).map(([name, t]) => `
           <div class="card-soft">
             <div class="row-between">
@@ -1301,6 +1406,18 @@
           return;
         }
 
+        const viewArchBtn = e.target.closest("[data-view-archive]");
+        if (viewArchBtn) {
+          window.__archiveMatchIdx = Number(viewArchBtn.dataset.viewArchive);
+          render();
+          document.getElementById("archiveScoreboardDetail")?.scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+        if (e.target.closest("#closeArchiveDetailBtn")) {
+          window.__archiveMatchIdx = null;
+          render();
+          return;
+        }
         const openBtn = e.target.closest("[data-open-match]");
         if (openBtn) { window.openMatch(openBtn.dataset.openMatch); return; }
 
@@ -1572,6 +1689,28 @@
       document.getElementById("saveSyncBtn").addEventListener("click", () => { if (!isAdmin()) return; state.syncUrl = document.getElementById("syncUrlInput").value.trim(); save(); alert("Sync URL saved."); });
       document.getElementById("pullSyncBtn").addEventListener("click", () => { if (!isAdmin()) return; pullCloud().then(() => alert("Synced latest feed.")); });
       document.getElementById("exportBtn").addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = "pushpakian-premier-league-2027.json"; a.click(); });
+      document.getElementById("archiveFilterSel")?.addEventListener("change", () => render());
+      document.getElementById("exportArchiveBtn")?.addEventListener("click", () => {
+        const rows = [["Match","Label","Team A","1st Inn","Team B","2nd Inn","Status","Result"]];
+        state.matches.forEach(mt => {
+          const i0 = mt.innings[0], i1 = mt.innings[1];
+          rows.push([
+            mt.id,
+            mt.label,
+            mt.a,
+            `${i0.runs}/${i0.wkts} (${ov(i0.balls)})`,
+            mt.b,
+            `${i1.runs}/${i1.wkts} (${ov(i1.balls)})`,
+            mt.status,
+            matchSummary(mt)
+          ]);
+        });
+        const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+        a.download = "ppl-2027-all-match-summary.csv";
+        a.click();
+      });
       document.getElementById("resetBtn").addEventListener("click", () => { if (!isAdmin() || !confirm("Reset entire tournament data?")) return; localStorage.removeItem(KEY); state = JSON.parse(JSON.stringify(seed)); render(); });
 
       restoreSession();
